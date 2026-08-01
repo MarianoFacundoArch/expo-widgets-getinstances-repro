@@ -47,8 +47,8 @@ export default function App() {
 
   const startA = () => {
     try {
-      factoryA.start({ label: 'from A' });
-      add('factoryA.start() -> ok');
+      factoryA.start({ label: 'from A' }, 'expowidgetsrepro://opened-from-live-activity');
+      add('factoryA.start() -> ok (url passed)');
     } catch (e) {
       add('factoryA.start() threw: ' + String(e));
     }
@@ -95,7 +95,7 @@ export default function App() {
     setTimeout(() => {
       try {
         factoryA.getInstances().forEach((i) => i.end('immediate').catch(() => {}));
-        factoryA.start({ label: 'from A' });
+        factoryA.start({ label: 'from A' }, 'expowidgetsrepro://opened-from-live-activity');
         console.log(`${T} started one activity on factoryA`);
       } catch (e) {
         console.log(`${T} start threw: ${String(e)}`);

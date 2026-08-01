@@ -97,3 +97,52 @@ return Activity<LiveActivityAttributes>.activities
   .filter { $0.activityState == .active }
   .map { LiveActivity(id: $0.id, name: name) }
 ```
+
+---
+
+## Scenario 2 — the Lock Screen banner is never given the start URL
+
+`factoryA.start(props, url)` is called with `expowidgetsrepro://opened-from-live-activity`.
+
+**Expected:** tapping the Live Activity on the Lock Screen opens the app at that URL.
+
+**Actual:** the Lock Screen banner has no URL at all. In
+`ios/Widgets/WidgetLiveActivity.swift`, `.widgetURL(...)` is chained onto the value
+returned by the `dynamicIsland:` closure, outside the `ActivityConfiguration` content
+closure that builds the banner:
+
+```swift
+ActivityConfiguration(for: LiveActivityAttributes.self) { context in
+  ...
+  LiveActivityBannerView(context: context, nodes: nodes)   // <- no .widgetURL
+} dynamicIsland: { context in
+  ...
+  return DynamicIsland { ... }
+    .widgetURL(getLiveActivityUrl(forName: context.state.name))   // <- only here
+}
+```
+
+So only the Dynamic Island can ever receive it. Unchanged in 57.0.7.
+
+On 55.x it is moot anyway, because `getLiveActivityUrl` cannot read what
+`LiveActivityFactory` wrote (see Scenario 3).
+
+## Scenario 3 — the start URL is write-only on 55.x, and is never cleared
+
+`ios/LiveActivityFactory.swift`:
+
+```swift
+if let url {
+  WidgetsStorage.set(url.absoluteString, forKey: "__expo_widgets_live_activity_\(name)_url")
+}
+```
+
+Two problems:
+
+1. **55.x only:** it is written with `WidgetsStorage.set(_ value: String, ...)` and read
+   back by `Widgets/Utils.swift` with `getData(forKey:)`. A `String` in `UserDefaults`
+   is not retrievable as `Data`, so `getLiveActivityUrl` always returns `nil`. Fixed in
+   56.0.0, which switched the read to `getString`. Never backported to 55.x.
+2. **All versions through 57.0.7:** the key is written only when `url` is non-nil and is
+   never cleared. A later `start(props)` with no URL inherits the previous one, and two
+   activities of the same name share whichever was stored last.
