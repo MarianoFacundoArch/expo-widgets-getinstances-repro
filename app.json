@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "getinstances-repro",
+    "slug": "getinstances-repro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.example.getinstancesrepro",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSSupportsLiveActivities": true
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.example.getinstancesrepro"
+        ]
+      }
+    },
+    "plugins": [
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.example.getinstancesrepro.widgets",
+          "groupIdentifier": "group.com.example.getinstancesrepro",
+          "widgets": []
+        }
+      ]
+    ]
+  }
+}
